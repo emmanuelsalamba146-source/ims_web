@@ -4,10 +4,9 @@
 {% block extrahead %}
 <style>
     /* ============================================
-       FIXED POSITIONING FOR NAVIGATION
+    FIXED POSITIONING FOR NAVIGATION
     ============================================ */
     
-    /* Make top navigation bar fixed/sticky */
     .main-header {
         position: fixed !important;
         top: 0 !important;
@@ -17,7 +16,6 @@
         background-color: #9e8f5e !important;
     }
     
-    /* Make sidebar fixed */
     .main-sidebar {
         position: fixed !important;
         top: 0px !important;
@@ -28,24 +26,18 @@
         background-color: #9e8f5e !important;
     }
     
-    /* Push main content down to account for fixed header */
     .content-wrapper {
         margin-top: 50px !important;
         margin-bottom: 50px !important;
         min-height: calc(100vh - 100px) !important;
     }
     
-    /* ============================================
-       FIXED FOOTER
-    ============================================ */
-    
-    /* Make footer fixed at bottom */
     .main-footer {
         position: fixed !important;
         bottom: 0 !important;
         left: 0 !important;
         right: 0 !important;
-        background-color: #B2A675 !important;
+        background-color: #9e8f5e !important;
         color: #2c2b28 !important;
         text-align: center !important;
         padding: 10px !important;
@@ -54,7 +46,6 @@
         border-top: 1px solid #9e8f5e !important;
     }
     
-    /* Footer links color */
     .main-footer a {
         color: #2c2b28 !important;
         text-decoration: none !important;
@@ -65,18 +56,15 @@
         text-decoration: underline !important;
     }
     
-    /* Adjust body to account for fixed elements */
     body {
         margin-bottom: 0 !important;
         overflow-x: hidden !important;
     }
     
-    /* Ensure content doesn't hide behind footer */
     .content {
         padding-bottom: 20px !important;
     }
     
-    /* Force entire navigation to #B2A675 */
     .main-header,
     .main-header .navbar,
     .main-sidebar,
@@ -86,12 +74,10 @@
         background-color: #9e8f5e !important;
     }
     
-    /* Hide default Jazzmin brand completely */
     .brand-link {
         display: none !important;
     }
     
-    /* Custom brand positioning */
     .custom-brand-container {
         display: flex !important;
         align-items: center !important;
@@ -123,35 +109,129 @@
         font-size: 0.6rem !important;
     }
     
-    /* Ensure all text is readable */
-    .main-header .navbar .nav-link,
-    .main-header .navbar .nav-link i,
-    .nav-sidebar .nav-link {
-        color: #2c2b28 !important;
-    }
+    /* ============================================
+       SIDEBAR - ALL TEXT WHITE
+    ============================================ */
     
-    .nav-sidebar .nav-link.active,
-    .nav-sidebar .nav-link:hover {
-        background-color: #8a7d52 !important;
+    .nav-sidebar .nav-link p,
+    .nav-sidebar .nav-link span {
         color: white !important;
     }
     
-    /* Fix notification badges */
+    .nav-sidebar .nav-link i,
+    .nav-sidebar .nav-icon {
+        color: white !important;
+    }
+    
+    .nav-header {
+        color: white !important;
+        font-weight: bold !important;
+    }
+    
+    .nav-sidebar .nav-link.active p,
+    .nav-sidebar .nav-link:hover p,
+    .nav-sidebar .nav-link.active i,
+    .nav-sidebar .nav-link:hover i {
+        color: white !important;
+    }
+    
+    .main-header .navbar .nav-link,
+    .main-header .navbar .nav-link i {
+        color: #2c2b28 !important;
+    }
+    
     .navbar-nav .nav-link .badge {
         background-color: #8a7d52 !important;
         color: white !important;
     }
     
-    /* Adjust sidebar content */
     .sidebar {
         padding-top: 0 !important;
+    }
+    
+    /* ============================================
+       FIX ADMIN TEXT & DASHBOARD BACKGROUND
+    ============================================ */
+    
+    /* Force ADMIN text to white */
+    .brand-text,
+    .brand-link .brand-text,
+    .sidebar .brand-text,
+    .main-sidebar .brand-text,
+    .text-sm,
+    .brand-link .text-sm {
+        color: white !important;
+    }
+    
+    /* Remove blue background from Dashboard */
+    .nav-sidebar .nav-link.active {
+        background-color: #8a7d52 !important;
+        color: white !important;
+    }
+    
+    /* Ensure Dashboard text is white */
+    .nav-sidebar .nav-link.active p,
+    .nav-sidebar .nav-link.active span {
+        color: white !important;
+    }
+    
+    /* Dashboard link in sidebar */
+    .nav-sidebar .nav-link[href*="index"] {
+        background-color: transparent !important;
+    }
+    
+    .nav-sidebar .nav-link[href*="index"]:hover {
+        background-color: #8a7d52 !important;
+    }
+    
+    /* Remove any default blue backgrounds */
+    .bg-primary,
+    .bg-info {
+        background-color: #9e8f5e !important;
+    }
+    
+    /* ============================================
+       MAIN BODY - Model names GRAY & BOLD
+    ============================================ */
+    
+    .dashboard .module table th a,
+    .app-module .model a,
+    .model-list .model-name a {
+        color: #6c757d !important;
+        font-weight: bold !important;
+    }
+    
+    a[href*="/admin/core/"]:not(.addlink):not(.changelink),
+    a[href*="/admin/content/"]:not(.addlink):not(.changelink),
+    a[href*="/admin/payments/"]:not(.addlink):not(.changelink),
+    a[href*="/admin/subscriptions/"]:not(.addlink):not(.changelink),
+    a[href*="/admin/comments/"]:not(.addlink):not(.changelink),
+    a[href*="/admin/analytics/"]:not(.addlink):not(.changelink),
+    a[href*="/admin/auth/"]:not(.addlink):not(.changelink) {
+        color: #6c757d !important;
+        font-weight: bold !important;
+    }
+    
+    .module h2, 
+    .card-header h2, 
+    .card-header .card-title,
+    .app-module h2 {
+        color: #6c757d !important;
+        font-weight: bold !important;
+    }
+    
+    th.column-__str__ a,
+    th a,
+    .field-__str__ a,
+    .changelist table thead th a {
+        color: #6c757d !important;
+        font-weight: bold !important;
     }
     
     /* ============================================
        BUTTON COLOR CUSTOMIZATION
     ============================================ */
     
-    /* ADD buttons - #83A371 (green) */
     .submit-row input[type="submit"],
     input[type="submit"].default,
     .button.default,
@@ -160,8 +240,10 @@
     .addlink,
     .btn-success,
     .btn-primary {
-        background-color: #83A371 !important;
-        border-color: #83A371 !important;
+        background-color: #6c757d !important;
+        border-color: #6c757d !important;
+        font-weight: bold !important;
+        color: white !important;
     }
     
     .submit-row input[type="submit"]:hover,
@@ -170,18 +252,19 @@
     .addlink:hover,
     .btn-success:hover,
     .btn-primary:hover {
-        background-color: #6d8a5e !important;
-        border-color: #6d8a5e !important;
+        background-color: #5a6268 !important;
+        border-color: #5a6268 !important;
     }
     
-    /* CHANGE/SAVE buttons - #B2A675 (golden/khaki) */
     input[type="submit"].button,
     input[name="_save"],
     input[name="_continue"],
     input[name="_addanother"],
     .button {
-        background-color: #B2A675 !important;
-        border-color: #B2A675 !important;
+        background-color: #9e8f5e !important;
+        border-color: #9e8f5e !important;
+        font-weight: bold !important;
+        color: white !important;
     }
     
     input[type="submit"].button:hover,
@@ -189,15 +272,16 @@
     input[name="_continue"]:hover,
     input[name="_addanother"]:hover,
     .button:hover {
-        background-color: #9e8f5e !important;
-        border-color: #9e8f5e !important;
+        background-color: #8a7d52 !important;
+        border-color: #8a7d52 !important;
     }
     
-    /* Delete button (keep red for safety) */
     .deletelink,
     input[name="_delete"] {
         background-color: #ba2c2c !important;
         border-color: #ba2c2c !important;
+        font-weight: bold !important;
+        color: white !important;
     }
     
     .deletelink:hover,
@@ -206,30 +290,32 @@
         border-color: #a02424 !important;
     }
     
-    /* History button */
     .historylink {
         background-color: #6c757d !important;
         border-color: #6c757d !important;
+        font-weight: bold !important;
+        color: white !important;
     }
     
-    /* View on site button */
     .viewsitelink {
         background-color: #17a2b8 !important;
         border-color: #17a2b8 !important;
+        font-weight: bold !important;
+        color: white !important;
     }
     
-    /* List page add button (top right) */
     .object-tools a.addlink {
-        background-color: #83A371 !important;
+        background-color: #6c757d !important;
         border-radius: 15px !important;
         padding: 5px 12px !important;
+        font-weight: bold !important;
+        color: white !important;
     }
     
     .object-tools a.addlink:hover {
-        background-color: #6d8a5e !important;
+        background-color: #5a6268 !important;
     }
     
-    /* Change form buttons container */
     .submit-row {
         gap: 10px !important;
     }
@@ -237,37 +323,19 @@
     .submit-row input {
         border-radius: 4px !important;
         padding: 8px 16px !important;
-        font-weight: 500 !important;
+        font-weight: bold !important;
+        color: white !important;
     }
     
-    /* Additional button selectors for Jazzmin */
-    .btn {
-        transition: all 0.2s ease !important;
+    button,
+    input[type="submit"],
+    input[type="button"],
+    .btn,
+    .addlink,
+    .deletelink {
+        font-weight: bold !important;
     }
     
-    .btn-info {
-        background-color: #B2A675 !important;
-        border-color: #B2A675 !important;
-    }
-    
-    .btn-info:hover {
-        background-color: #9e8f5e !important;
-        border-color: #9e8f5e !important;
-    }
-    
-    /* Filter submit button */
-    .btn-primary.filter-button {
-        background-color: #83A371 !important;
-        border-color: #83A371 !important;
-    }
-    
-    /* Search button */
-    .btn-primary.search-button {
-        background-color: #83A371 !important;
-        border-color: #83A371 !important;
-    }
-    
-    /* Scrollbar styling for fixed sidebar (optional) */
     .main-sidebar::-webkit-scrollbar {
         width: 8px !important;
     }
