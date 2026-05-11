@@ -526,6 +526,79 @@
         border-color: transparent !important;
         box-shadow: none !important;
     }
+
+    /* ============================================
+       FIX ALL PERMISSION TEXT AND CHECKBOXES
+    ============================================ */
+    
+    /* General permission text */
+    .permission-group .permission-group-header,
+    .permission-group .permission-name,
+    .aligned label,
+    .form-row label,
+    .actions label {
+        color: #2c2b28 !important;
+    }
+    
+    /* Choose all links */
+    .permission-group .group-actions a,
+    .selector-chooseall,
+    .selector-clearall {
+        color: #2F5D50 !important;
+        font-weight: bold !important;
+        text-decoration: none !important;
+    }
+    
+    .permission-group .group-actions a:hover,
+    .selector-chooseall:hover,
+    .selector-clearall:hover {
+        color: #9e8f5e !important;
+        text-decoration: underline !important;
+    }
+    
+    /* Checkboxes */
+    input[type="checkbox"] {
+        accent-color: #9e8f5e !important;
+    }
+    
+    /* Permission tables */
+    .permissions table th,
+    .permissions table td,
+    .permissions td {
+        color: #2c2b28 !important;
+    }
+    
+    /* Available/Chosen sections */
+    .selector-available h2,
+    .selector-chosen h2 {
+        color: #2c2b28 !important;
+        background-color: #f5f5f5 !important;
+        padding: 8px !important;
+        border-radius: 4px !important;
+    }
+    
+    /* Filter input */
+    .selector-filter input {
+        background-color: white !important;
+        color: #2c2b28 !important;
+        border: 1px solid #ddd !important;
+    }
+    
+    /* Selection lists */
+    .selector-available select,
+    .selector-chosen select,
+    .permissions-grid select {
+        background-color: white !important;
+        color: #2c2b28 !important;
+        border: 1px solid #ddd !important;
+    }
+    
+    /* Action checkboxes */
+    .action-checkbox label,
+    .action-label {
+        color: #2c2b28 !important;
+    }
+
 </style>
 {% endblock %}
 
