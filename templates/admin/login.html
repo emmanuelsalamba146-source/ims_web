@@ -4,6 +4,22 @@
 {% block extrahead %}
 <link rel="icon" href="/media/logos/ims-icon.png" type="image/png">
 <style>
+    /* ============================================
+       LOGIN PAGE GRADIENT BACKGROUND
+    ============================================ */
+    
+    /* Target the login page body and container */
+    html, body, .login {
+        background: linear-gradient(to right, #f4f4f4, #e9ecef) !important;
+        min-height: 100vh !important;
+        background-attachment: fixed !important;
+    }
+    
+    /* Remove any dark overlays */
+    .login::before {
+        display: none !important;
+    }
+    
     /* Fix login form size */
     .login-box {
         width: 360px !important;
@@ -13,13 +29,14 @@
     .card {
         border-radius: 10px !important;
         box-shadow: 0 5px 20px rgba(0,0,0,0.1) !important;
+        background: white !important;
     }
     
     .card-body {
         padding: 1.5rem !important;
     }
     
-    /* Login button color - changed to #83A371 */
+    /* Login button color */
     .btn-primary {
         background-color: #83A371 !important;
         border-color: #83A371 !important;

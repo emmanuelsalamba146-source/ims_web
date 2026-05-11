@@ -3,6 +3,106 @@
 
 {% block extrahead %}
 <style>
+    
+    /* ============================================
+       FIX ALL ADD, SEARCH, GO BUTTONS TO GRAY
+    ============================================ */
+    
+    /* All "ADD" buttons everywhere (Add User, Add Content Item, Add Event, etc.) */
+    .addlink,
+    a.addlink,
+    .object-tools a.addlink,
+    .submit-row .addlink,
+    .button.addlink,
+    [href*="/add/"]:not(.changelink):not(.deletelink),
+    .model-addlink {
+        background-color: #6c757d !important;
+        border-color: #6c757d !important;
+        color: white !important;
+        font-weight: bold !important;
+        border-radius: 4px !important;
+        padding: 5px 12px !important;
+        text-decoration: none !important;
+    }
+    
+    .addlink:hover,
+    a.addlink:hover,
+    .object-tools a.addlink:hover,
+    [href*="/add/"]:hover:not(.changelink):not(.deletelink) {
+        background-color: #5a6268 !important;
+        border-color: #5a6268 !important;
+        color: white !important;
+    }
+    
+    /* Search and GO buttons */
+    .search-container button,
+    .search-form button,
+    .changelist-search button,
+    .search-group button,
+    button[type="submit"].default,
+    input[type="submit"].default,
+    .changelist .button,
+    #searchbar ~ button,
+    .submit-row .default,
+    .search-actions button {
+        background-color: #6c757d !important;
+        border-color: #6c757d !important;
+        color: white !important;
+        font-weight: bold !important;
+        border-radius: 4px !important;
+        padding: 5px 12px !important;
+    }
+    
+    .search-container button:hover,
+    .search-form button:hover,
+    .changelist-search button:hover,
+    .search-group button:hover,
+    #searchbar ~ button:hover,
+    .search-actions button:hover {
+        background-color: #5a6268 !important;
+        color: white !important;
+    }
+    
+    /* Any primary button that might be blue */
+    .btn-primary,
+    .btn-primary:active,
+    .btn-primary:focus,
+    .btn-primary.active,
+    .btn-primary:not(.btn-danger):not(.btn-success) {
+        background-color: #6c757d !important;
+        border-color: #6c757d !important;
+        color: white !important;
+        box-shadow: none !important;
+    }
+    
+    .btn-primary:hover {
+        background-color: #5a6268 !important;
+        border-color: #5a6268 !important;
+        color: white !important;
+    }
+    
+    /* Filter button */
+    .filter-button,
+    .changelist-filters button {
+        background-color: #6c757d !important;
+        border-color: #6c757d !important;
+        color: white !important;
+    }
+    
+    /* Pagination buttons (if any) */
+    .paginator button,
+    .paginator .step-links a {
+        background-color: #6c757d !important;
+        border-color: #6c757d !important;
+        color: white !important;
+    }
+    
+
+        /* Hide Jazzmin version text from footer
+        i have added this chane at the beining because it has been one of the last UI editations  */
+    .main-footer .float-right {
+        display: none !important;
+    }
     /* ============================================
     FIXED POSITIONING FOR NAVIGATION
     ============================================ */
@@ -37,13 +137,13 @@
         bottom: 0 !important;
         left: 0 !important;
         right: 0 !important;
-        background-color: #9e8f5e !important;
+        background-color: #6b5f2a !important;
         color: #2c2b28 !important;
         text-align: center !important;
         padding: 10px !important;
         z-index: 1030 !important;
         font-size: 14px !important;
-        border-top: 1px solid #9e8f5e !important;
+        border-top: 1px solid #2f2f2f !important;
     }
     
     .main-footer a {
@@ -71,7 +171,7 @@
     .main-sidebar .sidebar,
     .sidebar-dark-primary,
     .sidebar-dark-primary .sidebar {
-        background-color: #9e8f5e !important;
+        background-color: #8a7a3c !important;
     }
     
     .brand-link {
@@ -140,7 +240,7 @@
     }
     
     .navbar-nav .nav-link .badge {
-        background-color: #8a7d52 !important;
+        background-color: #6b5f2a !important;
         color: white !important;
     }
     
@@ -366,6 +466,63 @@
     
     .main-sidebar::-webkit-scrollbar-thumb:hover {
         background: #6d6240 !important;
+    }
+
+        /* ============================================
+       LANGUAGE SELECTOR - Clean & Compact
+    ============================================ */
+    
+    .language-selector .dropdown-menu {
+        min-width: 100px !important;
+        width: auto !important;
+        padding: 5px 0 !important;
+        border-radius: 4px !important;
+    }
+    
+    .language-selector .dropdown-item {
+        padding: 4px 12px !important;
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+    }
+    
+    .language-selector .dropdown-toggle {
+        background: transparent !important;
+        border: none !important;
+        color: #2c2b28 !important;
+        font-size: 12px !important;
+        padding: 6px 10px !important;
+    }
+    
+    .language-selector .dropdown-toggle:hover {
+        background-color: #8a7d52 !important;
+        color: white !important;
+        border-radius: 4px !important;
+    }
+    
+    /* Remove blue from dropdown */
+    .dropdown-menu {
+        background-color: white !important;
+        border: 1px solid #ddd !important;
+    }
+    
+    .dropdown-item:hover {
+        background-color: #9e8f5e !important;
+        color: white !important;
+    }
+    
+    .dropdown-item:active,
+    .dropdown-item.active {
+        background-color: #8a7d52 !important;
+        color: white !important;
+    }
+    
+    /* Remove any blue from language button */
+    .language-selector .btn-primary:focus,
+    .language-selector .btn-primary:active,
+    .language-selector .btn-primary.active {
+        background-color: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
     }
 </style>
 {% endblock %}
