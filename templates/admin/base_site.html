@@ -135,9 +135,8 @@
         color: white !important;
     }
     
-    .main-header .navbar .nav-link,
-    .main-header .navbar .nav-link i {
-        color: #2c2b28 !important;
+    .nav-sidebar .nav-link.active {
+        background-color: #8a7d52 !important;
     }
     
     .navbar-nav .nav-link .badge {
@@ -150,44 +149,36 @@
     }
     
     /* ============================================
-       FIX ADMIN TEXT & DASHBOARD BACKGROUND
+       TOP RIGHT ADMIN TEXT - WHITE ONLY
     ============================================ */
     
-    /* Force ADMIN text to white */
-    .brand-text,
-    .brand-link .brand-text,
-    .sidebar .brand-text,
-    .main-sidebar .brand-text,
-    .text-sm,
-    .brand-link .text-sm {
+    .user-menu .dropdown-toggle,
+    .user-menu .dropdown-toggle span,
+    .navbar-nav .user-menu .nav-link,
+    .dropdown-toggle .d-none,
+    .dropdown-toggle .d-lg-inline {
         color: white !important;
     }
     
-    /* Remove blue background from Dashboard */
-    .nav-sidebar .nav-link.active {
-        background-color: #8a7d52 !important;
-        color: white !important;
+    /* Keep language selector normal */
+    .language-selector,
+    .language-selector * {
+        color: #2c2b28 !important;
     }
     
-    /* Ensure Dashboard text is white */
-    .nav-sidebar .nav-link.active p,
-    .nav-sidebar .nav-link.active span {
-        color: white !important;
+    /* Fix language dropdown menu */
+    .dropdown-menu {
+        background-color: white !important;
+        color: #2c2b28 !important;
     }
     
-    /* Dashboard link in sidebar */
-    .nav-sidebar .nav-link[href*="index"] {
-        background-color: transparent !important;
+    .dropdown-menu .dropdown-item {
+        color: #2c2b28 !important;
     }
     
-    .nav-sidebar .nav-link[href*="index"]:hover {
-        background-color: #8a7d52 !important;
-    }
-    
-    /* Remove any default blue backgrounds */
-    .bg-primary,
-    .bg-info {
+    .dropdown-menu .dropdown-item:hover {
         background-color: #9e8f5e !important;
+        color: white !important;
     }
     
     /* ============================================
@@ -195,19 +186,9 @@
     ============================================ */
     
     .dashboard .module table th a,
-    .app-module .model a,
-    .model-list .model-name a {
-        color: #6c757d !important;
-        font-weight: bold !important;
-    }
-    
-    a[href*="/admin/core/"]:not(.addlink):not(.changelink),
-    a[href*="/admin/content/"]:not(.addlink):not(.changelink),
-    a[href*="/admin/payments/"]:not(.addlink):not(.changelink),
-    a[href*="/admin/subscriptions/"]:not(.addlink):not(.changelink),
-    a[href*="/admin/comments/"]:not(.addlink):not(.changelink),
-    a[href*="/admin/analytics/"]:not(.addlink):not(.changelink),
-    a[href*="/admin/auth/"]:not(.addlink):not(.changelink) {
+    .dashboard .app-module .model a,
+    .dashboard .model-list .model-name a,
+    .app-module .model a {
         color: #6c757d !important;
         font-weight: bold !important;
     }
@@ -235,11 +216,9 @@
     .submit-row input[type="submit"],
     input[type="submit"].default,
     .button.default,
-    input[type="submit"].button.default,
     button.default,
     .addlink,
-    .btn-success,
-    .btn-primary {
+    .object-tools a.addlink {
         background-color: #6c757d !important;
         border-color: #6c757d !important;
         font-weight: bold !important;
@@ -247,20 +226,17 @@
     }
     
     .submit-row input[type="submit"]:hover,
-    input[type="submit"].default:hover,
     .button.default:hover,
     .addlink:hover,
-    .btn-success:hover,
-    .btn-primary:hover {
+    .object-tools a.addlink:hover {
         background-color: #5a6268 !important;
-        border-color: #5a6268 !important;
+        color: white !important;
     }
     
     input[type="submit"].button,
     input[name="_save"],
     input[name="_continue"],
-    input[name="_addanother"],
-    .button {
+    input[name="_addanother"] {
         background-color: #9e8f5e !important;
         border-color: #9e8f5e !important;
         font-weight: bold !important;
@@ -269,11 +245,9 @@
     
     input[type="submit"].button:hover,
     input[name="_save"]:hover,
-    input[name="_continue"]:hover,
-    input[name="_addanother"]:hover,
-    .button:hover {
+    input[name="_continue"]:hover {
         background-color: #8a7d52 !important;
-        border-color: #8a7d52 !important;
+        color: white !important;
     }
     
     .deletelink,
@@ -282,12 +256,6 @@
         border-color: #ba2c2c !important;
         font-weight: bold !important;
         color: white !important;
-    }
-    
-    .deletelink:hover,
-    input[name="_delete"]:hover {
-        background-color: #a02424 !important;
-        border-color: #a02424 !important;
     }
     
     .historylink {
@@ -302,18 +270,6 @@
         border-color: #17a2b8 !important;
         font-weight: bold !important;
         color: white !important;
-    }
-    
-    .object-tools a.addlink {
-        background-color: #6c757d !important;
-        border-radius: 15px !important;
-        padding: 5px 12px !important;
-        font-weight: bold !important;
-        color: white !important;
-    }
-    
-    .object-tools a.addlink:hover {
-        background-color: #5a6268 !important;
     }
     
     .submit-row {
@@ -334,7 +290,66 @@
     .addlink,
     .deletelink {
         font-weight: bold !important;
+        color: white !important;
     }
+    
+    /* ============================================
+       FIX HOME LINK & VIEW SITE LINK - WHITE
+    ============================================ */
+    
+    /* Make Home link white */
+    .topmenu-actions .nav-link,
+    .topmenu-links .nav-link,
+    .nav-link[href*="/admin/"],
+    .nav-link[href*="index"],
+    .navbar-nav .nav-link:not(.user-menu) {
+        color: white !important;
+    }
+    
+    /* Make View Site link white */
+    a[target="_blank"],
+    .topmenu-links a[target="_blank"] {
+        color: white !important;
+    }
+    
+    /* Any link in the top navigation bar */
+    .main-header .navbar .nav-link {
+        color: white !important;
+    }
+    
+    /* ============================================
+       FIX SEARCH ICON - MAKE VISIBLE
+    ============================================ */
+    
+    /* Search button icon */
+    .search-form button i,
+    .search-form .fa-search,
+    button[type="submit"] i,
+    .fa-search {
+        color: #2c2b28 !important;
+        font-size: 14px !important;
+    }
+    
+    /* Search button background */
+    .search-form button {
+        background-color: #8a7d52 !important;
+        border-color: #8a7d52 !important;
+    }
+    
+    /* Search input field */
+    .search-form input {
+        background-color: white !important;
+        color: #2c2b28 !important;
+    }
+    
+    /* Search input placeholder */
+    .search-form input::placeholder {
+        color: #8a7d52 !important;
+    }
+    
+    /* ============================================
+       SCROLLBAR STYLING
+    ============================================ */
     
     .main-sidebar::-webkit-scrollbar {
         width: 8px !important;
