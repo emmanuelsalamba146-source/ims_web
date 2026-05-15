@@ -4,7 +4,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from datetime import timedelta
 import django.conf.locale
-import dj_database_url  # Make sure this is installed: pip install dj-database-url
+import dj_database_url
 
 # Load environment variables
 load_dotenv()
@@ -13,49 +13,44 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # ==============================================
-# DOCKER DETECTION
+# ENVIRONMENT DETECTION
 # ==============================================
 
-# Check if running inside Docker container
-IN_DOCKER = os.environ.get('DOCKER', False) or os.path.exists('/.dockerenv')
+# Detect if running on Render
+ON_RENDER = os.environ.get('RENDER', False)
+DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
 # ==============================================
 # SECURITY SETTINGS
 # ==============================================
 
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-your-secret-key-here-change-in-production')
-DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
-# ALLOWED HOSTS - Add Docker-specific hosts when in Docker
-if IN_DOCKER:
-    ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'backend', 'nginx', 'ims-malawi-platform']
-else:
-    ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+# ALLOWED HOSTS - Render deployment
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.onrender.com']
+
+# Add Render's external hostname automatically
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 # ==============================================
 # APPLICATION DEFINITION
 # ==============================================
 
 INSTALLED_APPS = [
-    # Jazzmin - Admin Theme (must be before django.contrib.admin)
     'jazzmin',
-    
-    # Django Apps
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    
-    # Third Party Apps
     'rest_framework',
     'rest_framework_simplejwt',
     'corsheaders',
     'drf_yasg',
     'django_filters',
-    
-    # Custom Apps
     'core.apps.CoreConfig',
     'content.apps.ContentConfig',
     'payments.apps.PaymentsConfig',
@@ -70,7 +65,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # Add this for static files in Docker
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
@@ -109,20 +104,20 @@ WSGI_APPLICATION = 'ims_malawi_backend.wsgi.application'
 # DATABASE CONFIGURATION
 # ==============================================
 
-# Use DATABASE_URL from environment (for Docker) or fallback to SQLite
-DATABASE_URL = os.getenv('DATABASE_URL')
+DATABASE_URL = os.environ.get('DATABASE_URL')
 
 if DATABASE_URL:
-    # Docker mode: Use PostgreSQL from DATABASE_URL
+    # Production on Render: Use PostgreSQL (Supabase)
     DATABASES = {
         'default': dj_database_url.config(
             default=DATABASE_URL,
             conn_max_age=600,
-            ssl_require=False
+            conn_health_checks=True,
+            ssl_require=True
         )
     }
 else:
-    # Development mode: Use SQLite
+    # Development: Use SQLite
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -150,7 +145,6 @@ TIME_ZONE = 'Africa/Blantyre'
 USE_I18N = True
 USE_TZ = True
 
-# Register custom language code for Chichewa
 EXTRA_LANG_INFO = {
     'ny': {
         'bidi': False,
@@ -172,26 +166,17 @@ LOCALE_PATHS = [
 ]
 
 # ==============================================
-# STATIC & MEDIA FILES (IMPORTANT FOR DOCKER)
+# STATIC & MEDIA FILES
 # ==============================================
 
 STATIC_URL = '/static/'
-
-# Different paths for Docker vs Local development
-if IN_DOCKER:
-    # Docker: Use container paths
-    STATIC_ROOT = '/app/static'
-    MEDIA_ROOT = '/app/media'
-    STATICFILES_DIRS = []
-else:
-    # Local development
-    STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-    MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-    STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-# WhiteNoise configuration for static files in Docker
+# WhiteNoise configuration
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # ==============================================
@@ -234,8 +219,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:3000",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
-    "http://localhost",  # For Nginx
-    "http://nginx",      # For Docker internal communication
+    "https://ims-malawi-backend.onrender.com",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -301,6 +285,22 @@ LOGOUT_URL = '/admin/logout/'
 LOGOUT_REDIRECT_URL = '/admin/login/'
 
 # ==============================================
+# PRODUCTION SECURITY SETTINGS
+# ==============================================
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_BROWSER_XSS_FILTER = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    USE_X_FORWARDED_HOST = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# ==============================================
 # LOGGING CONFIGURATION
 # ==============================================
 
@@ -318,12 +318,6 @@ LOGGING = {
         },
     },
     'handlers': {
-        'file': {
-            'level': 'INFO',
-            'class': 'logging.FileHandler',
-            'filename': os.path.join(BASE_DIR, 'logs', 'debug.log'),
-            'formatter': 'verbose',
-        },
         'console': {
             'class': 'logging.StreamHandler',
             'formatter': 'simple',
@@ -331,15 +325,12 @@ LOGGING = {
     },
     'loggers': {
         'django': {
-            'handlers': ['file', 'console'],
+            'handlers': ['console'],
             'level': 'INFO',
             'propagate': True,
         },
     },
 }
-
-# Ensure logs directory exists
-os.makedirs(os.path.join(BASE_DIR, 'logs'), exist_ok=True)
 
 # ==============================================
 # MONKEY PATCH FOR length_is FILTER
