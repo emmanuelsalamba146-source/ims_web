@@ -4,6 +4,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from datetime import timedelta
 import django.conf.locale
+import dj_database_url  # Make sure this is installed: pip install dj-database-url
 
 # Load environment variables
 load_dotenv()
@@ -11,15 +12,30 @@ load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-your-secret-key-here-change-in-production')
+# ==============================================
+# DOCKER DETECTION
+# ==============================================
 
-# SECURITY WARNING: don't run with debug turned on in production!
+# Check if running inside Docker container
+IN_DOCKER = os.environ.get('DOCKER', False) or os.path.exists('/.dockerenv')
+
+# ==============================================
+# SECURITY SETTINGS
+# ==============================================
+
+SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-your-secret-key-here-change-in-production')
 DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+# ALLOWED HOSTS - Add Docker-specific hosts when in Docker
+if IN_DOCKER:
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'backend', 'nginx', 'ims-malawi-platform']
+else:
+    ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
-# Application definition
+# ==============================================
+# APPLICATION DEFINITION
+# ==============================================
+
 INSTALLED_APPS = [
     # Jazzmin - Admin Theme (must be before django.contrib.admin)
     'jazzmin',
@@ -48,11 +64,16 @@ INSTALLED_APPS = [
     'analytics.apps.AnalyticsConfig',
 ]
 
+# ==============================================
+# MIDDLEWARE
+# ==============================================
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # Add this for static files in Docker
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.locale.LocaleMiddleware',  # IMPORTANT: For language support
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -61,6 +82,10 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'ims_malawi_backend.urls'
+
+# ==============================================
+# TEMPLATES
+# ==============================================
 
 TEMPLATES = [
     {
@@ -80,81 +105,105 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'ims_malawi_backend.wsgi.application'
 
-# Database Configuration - Using SQLite for development
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
+# ==============================================
+# DATABASE CONFIGURATION
+# ==============================================
 
-# Password validation
+# Use DATABASE_URL from environment (for Docker) or fallback to SQLite
+DATABASE_URL = os.getenv('DATABASE_URL')
+
+if DATABASE_URL:
+    # Docker mode: Use PostgreSQL from DATABASE_URL
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=False
+        )
+    }
+else:
+    # Development mode: Use SQLite
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+
+# ==============================================
+# PASSWORD VALIDATION
+# ==============================================
+
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
 # ==============================================
 # INTERNATIONALIZATION & LANGUAGE SETTINGS
-# THIS IS THE FIX FOR CHICHEWA LANGUAGE
 # ==============================================
 
-# Default language
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'Africa/Blantyre'
 USE_I18N = True
 USE_TZ = True
 
 # Register custom language code for Chichewa
-# This tells Django to recognize 'ny' as a valid language
 EXTRA_LANG_INFO = {
     'ny': {
-        'bidi': False,           # Chichewa is not right-to-left
+        'bidi': False,
         'code': 'ny',
         'name': 'Chichewa',
         'name_local': 'Chichewa',
     },
 }
 
-# Merge custom language info with Django's internal language database
 django.conf.locale.LANG_INFO.update(EXTRA_LANG_INFO)
 
-# Define supported languages for the website
 LANGUAGES = [
     ('en', 'English'),
     ('ny', 'Chichewa'),
 ]
 
-# Where translation files will be stored
 LOCALE_PATHS = [
     os.path.join(BASE_DIR, 'locale'),
 ]
 
-# Static files (CSS, JavaScript, Images)
+# ==============================================
+# STATIC & MEDIA FILES (IMPORTANT FOR DOCKER)
+# ==============================================
+
 STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_DIRS = [
-    BASE_DIR / "static",
-]
 
-# Media files
+# Different paths for Docker vs Local development
+if IN_DOCKER:
+    # Docker: Use container paths
+    STATIC_ROOT = '/app/static'
+    MEDIA_ROOT = '/app/media'
+    STATICFILES_DIRS = []
+else:
+    # Local development
+    STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+    MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+    STATICFILES_DIRS = [BASE_DIR / "static"]
+
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-# Default primary key field type
+# WhiteNoise configuration for static files in Docker
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# ==============================================
+# DEFAULT PRIMARY KEY
+# ==============================================
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# REST Framework Configuration
+# ==============================================
+# REST FRAMEWORK
+# ==============================================
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
@@ -171,34 +220,37 @@ REST_FRAMEWORK = {
     ],
 }
 
-# JWT Configuration
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
 }
 
-# CORS Configuration
+# ==============================================
+# CORS CONFIGURATION
+# ==============================================
+
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
+    "http://localhost",  # For Nginx
+    "http://nginx",      # For Docker internal communication
 ]
 
 CORS_ALLOW_CREDENTIALS = True
 
 # ==============================================
-# JAZZMIN CONFIGURATION (Admin Panel Theme)
+# JAZZMIN CONFIGURATION
 # ==============================================
+
 JAZZMIN_SETTINGS = {
     "site_title": "IMS Malawi Union Admin",
     "site_header": "IMS Malawi Union",
-    "site_brand": None,  # Set to None to hide
+    "site_brand": None,
     "site_logo": None,
     "login_logo": None,
     "site_icon": "/media/logos/ims-icon.png",
-    "custom_css": "static/admin/css/custom.css",  
-    
     "site_logo_classes": "",
     "welcome_sign": "Welcome to IMS Malawi Union Admin Panel",
     "copyright": "IMS Malawi Union",
@@ -233,13 +285,10 @@ JAZZMIN_SETTINGS = {
     "default_icon_parents": "fas fa-chevron-circle-right",
     "default_icon_children": "fas fa-circle",
     "related_modal_active": False,
-    "custom_css": None,
-    "custom_js": None,
     "use_google_fonts_cdn": True,
     "show_ui_builder": False,
     "changeform_format": "horizontal_tabs",
     "changeform_format_overrides": {"auth.user": "collapsible", "auth.group": "vertical_tabs"},
-    "language_chooser": True,
 }
 
 # ==============================================
@@ -292,11 +341,13 @@ LOGGING = {
 # Ensure logs directory exists
 os.makedirs(os.path.join(BASE_DIR, 'logs'), exist_ok=True)
 
-# Add this at the VERY END of settings.py
+# ==============================================
+# MONKEY PATCH FOR length_is FILTER
+# ==============================================
+
 from django import template
 from django.template import defaultfilters
 
-# Monkey patch to restore the deprecated length_is filter
 @defaultfilters.register.filter(name='length_is')
 def length_is(value, arg):
     """Restore the deprecated length_is filter"""
@@ -305,6 +356,5 @@ def length_is(value, arg):
     except (ValueError, TypeError):
         return False
 
-# Also register it directly
 if not hasattr(defaultfilters, 'length_is'):
     defaultfilters.length_is = length_is
